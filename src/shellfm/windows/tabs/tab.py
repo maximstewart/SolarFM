@@ -74,17 +74,21 @@ class Tab(Settings, FileHandler, Launcher, Path):
             self.set_to_home()
             return ""
 
-        dot_hidden_file = join(path, ".hidden")
-        if os.path.exists(dot_hidden_file):
-            with open(dot_hidden_file, "r") as f:
-                for line in f.readlines():
-                    if not line: continue
-                    self._hidden.append(line)
+        if self._hide_hidden:
+            dot_hidden_file = join(path, ".hidden")
+            if os.path.exists(dot_hidden_file):
+                with open(dot_hidden_file, "r") as f:
+                    for line in f.readlines():
+                        if not line: continue
+                        self._hidden.append(line)
 
         for f in listdir(path):
             file = join(path, f)
             if self._hide_hidden:
-                if f.startswith('.') or f in self._hidden:
+                if f in self._hidden:
+                    continue
+
+                if f.startswith('.'):
                     self._hidden.append(f)
                     continue
 
@@ -127,8 +131,7 @@ class Tab(Settings, FileHandler, Launcher, Path):
 
 
     def get_not_hidden_count(self) -> int:
-        return len(self._files)    + \
-                len(self._dirs)    + \
+        return len(self._dirs)     + \
                 len(self._vids)    + \
                 len(self._images)  + \
                 len(self._desktop) + \
@@ -138,7 +141,7 @@ class Tab(Settings, FileHandler, Launcher, Path):
         return len(self._hidden)
 
     def get_files_count(self) -> int:
-        return len(self._files)
+        return len(self._files) + len(self._hidden)
 
     def get_path_part_from_hash(self, hash: str) -> str:
         files = self.get_files()

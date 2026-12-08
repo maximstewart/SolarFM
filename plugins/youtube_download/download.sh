@@ -34,8 +34,6 @@ function main() {
       --remux-video mp4 \
       -f "bv*[height<=1080]+ba/b[height<=1080]" \
       -o "${_STARGET}/%(title)s.%(ext)s" "${LINK}"
-      "${LINK}"
-
 
 }
 main "$@";
